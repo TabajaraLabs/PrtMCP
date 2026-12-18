@@ -1,65 +1,52 @@
 # PrtMCP
 
-An MCP server that lets Claude print straight to a network printer over **IPP** — no driver, no Windows spooler.
-Tested on a **Lexmark X864de** (monochrome, duplex, A4/A3). Other IPP printers may work; they are untested.
+Servidor MCP para o Claude imprimir direto numa impressora de rede via **IPP**, sem driver e sem o spooler do Windows.
+Testado numa **Lexmark X864de** (monocromática, duplex, A4/A3). Outras impressoras IPP podem funcionar, mas não foram testadas.
 
-Ask things like *"make a checklist and print it as a booklet on A3"* or *"print this PDF, duplex, A4"*.
+Exemplos de pedido: *"crie um checklist e imprima em caderninho no A3"* ou *"imprima este PDF em duplex, A4"*.
 
-## Features
-- Print a PDF/image/text file, an HTML snippet (lists, tables) or plain text.
-- **Booklet mode ("caderninho")**: reorders pages, two per face, landscape, duplex short-edge. Fold the sheets in half and stack them. A3 paper gives an A4 booklet, A4 paper gives an A5 booklet.
-- N-up (several pages per sheet), duplex, copies, page selection, A3/A4/A5/B4/B5/Letter/Legal/Tabloid.
-- Tray rules: configurable default tray per paper size, plus a **scrap-paper tray** that is single-sided only (never duplex/booklet).
-- Safety: anything above **5 pages/sheets** is not printed until the user confirms (`IMPRESSORA_MAX_FOLHAS`).
-- Printer status, capabilities, job list, cancel/pause/resume, and a print history. Every job keeps a copy of what was sent in `impressos/`.
-- Output is rasterized to 1-bit PCL5 at 600 dpi by default (`IMPRESSORA_FORMATO=ps` for PostScript — **untested** on real hardware).
+## Recursos
+- Imprime arquivo (PDF, imagem, texto), trecho de HTML (listas, tabelas) ou texto simples.
+- **Caderninho**: livreto dobrado. Reordena as páginas, 2 por face em paisagem, frente e verso (borda curta). Dobre as folhas ao meio e empilhe. Papel A3 gera livreto A4; papel A4 gera livreto A5.
+- Várias páginas por folha, duplex, cópias, seleção de páginas e os papéis A3, A4, A5, B4, B5, Carta, Ofício e Tabloide.
+- Regras de bandeja: bandeja padrão por tamanho de papel (configurável) e uma **bandeja de rascunho** só para um lado (nunca duplex nem caderninho).
+- Segurança: acima de **5 páginas/folhas** nada é impresso sem confirmação do usuário (`IMPRESSORA_MAX_FOLHAS`).
+- Status da impressora, capacidades, fila, cancelar/pausar/retomar e histórico. Cada trabalho guarda em `impressos/` uma cópia do que foi enviado.
+- Saída padrão: raster PCL5 de 1 bit a 600 dpi. `IMPRESSORA_FORMATO=ps` usa PostScript (**não testado** em impressora real).
 
-## Install
+## Instalação
 ```
 pip install -r requirements.txt
 ```
-Add to your Claude Desktop config (`mcpServers`; commas go **between** entries, never after the last one):
+Acrescente ao `claude_desktop_config.json` (dentro de `mcpServers`; vírgula só **entre** as entradas, nunca depois da última):
 ```json
 "prtmcp": {
   "command": "python",
-  "args": ["C:\\path\\to\\prtmcp.py"],
+  "args": ["C:\\caminho\\para\\prtmcp.py"],
   "env": { "IMPRESSORA_HOSTS": "192.168.0.22" }
 }
 ```
-Restart Claude completely afterwards.
+Depois feche o Claude por completo e abra de novo.
 
-## Configuration
-| Variable | Meaning | Default |
+## Configuração
+| Variável | Significado | Padrão |
 |---|---|---|
-| `IMPRESSORA_HOSTS` | comma-separated printer hosts/IPs, tried in order | `192.168.0.22,Genoveva.local,192.168.0.23` (the author's — **change it**) |
-| `IMPRESSORA_PORTA` | IPP port | `631` |
-| `IMPRESSORA_FORMATO` | `pcl` or `ps` | `pcl` |
-| `IMPRESSORA_MAX_FOLHAS` | pages/sheets allowed without confirmation | `5` |
-| `IMPRESSORA_CONFIG` | path of the tray config JSON | `prtmcp.json` next to the script |
+| `IMPRESSORA_HOSTS` | hosts/IPs da impressora, separados por vírgula, na ordem de tentativa | `192.168.0.22,Genoveva.local,192.168.0.23` (do autor: **troque pelo seu**) |
+| `IMPRESSORA_PORTA` | porta IPP | `631` |
+| `IMPRESSORA_FORMATO` | `pcl` ou `ps` | `pcl` |
+| `IMPRESSORA_MAX_FOLHAS` | páginas/folhas permitidas sem confirmação | `5` |
+| `IMPRESSORA_CONFIG` | caminho do JSON de bandejas | `prtmcp.json` ao lado do script |
 
-Copy `prtmcp.exemplo.json` to `prtmcp.json` and describe **your** trays (default tray per paper size, labels, scrap tray). Run `impressora_status` to see which trays your printer reports.
+Copie `prtmcp.exemplo.json` para `prtmcp.json` e descreva as bandejas da **sua** impressora (bandeja padrão por papel, rótulos, bandeja de rascunho). Rode `impressora_status` para ver as bandejas que a sua impressora informa.
 
-## Tools
+## Ferramentas
 `impressora_status`, `impressora_capacidades`, `impressora_imprimir_arquivo`, `impressora_imprimir_html`, `impressora_imprimir_texto`, `impressora_pagina_teste`, `impressora_trabalhos`, `impressora_cancelar`, `impressora_cancelar_todos`, `impressora_pausar`, `impressora_retomar`, `impressora_historico`.
 
-Tool names, messages and docstrings are in Portuguese (the author's language).
+## Privacidade
+As cópias dos trabalhos (`impressos/`) e o `historico.jsonl` ficam no seu computador, ao lado do script, e não vão para o Git (`.gitignore`). Podem conter tudo o que você imprimiu.
 
-## Privacy
-Copies of printed jobs and `historico.jsonl` are stored locally next to the script and are git-ignored. They can contain whatever you printed.
+## Limites conhecidos
+A margem não imprimível está fixa em 4,23 mm (valor da Lexmark X864de). Digitalizar, copiar e fax não aparecem no IPP. Testado em uma única impressora.
 
-## Known limits
-The printer's non-printable margin is hard-coded to 4.23 mm (Lexmark X864de). Scanning/copy/fax are not exposed via IPP. Only tested on one printer.
-
----
-
-# PrtMCP (português)
-
-Servidor MCP para o Claude imprimir direto numa impressora de rede via IPP, sem driver. Testado na Lexmark X864de.
-
-- **Caderninho**: livreto dobrado (4 páginas por folha). Papel A3 → livreto A4; A4 → A5.
-- **Bandejas configuráveis** em `prtmcp.json` (veja `prtmcp.exemplo.json`), incluindo uma bandeja de rascunho só de um lado.
-- **Pede confirmação** acima de 5 páginas/folhas.
-- Instalação: `pip install -r requirements.txt`, adicione o `prtmcp` ao `claude_desktop_config.json` (vírgula só entre as entradas, nunca depois da última) e reinicie o Claude por completo.
-- Defina `IMPRESSORA_HOSTS` com o IP da **sua** impressora.
-
-Licença MIT.
+## Licença
+MIT.
