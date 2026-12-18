@@ -1,0 +1,5 @@
+impressos/
+historico.jsonl
+prtmcp.json
+__pycache__/
+*.pyc

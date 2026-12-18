@@ -1,0 +1,10 @@
+{
+  "bandeja_padrao": {"a4": "tray-1", "a3": "tray-2"},
+  "rotulos": {
+    "tray-1": "bandeja 1 - papel A4 normal",
+    "tray-2": "bandeja 2 - papel A3 normal",
+    "tray-3": "bandeja 3 - vazia",
+    "tray-4": "bandeja 4 - A4 de RASCUNHO (so 1 lado, nunca duplex)"
+  },
+  "bandeja_rascunho": "tray-4"
+}
