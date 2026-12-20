@@ -50,3 +50,7 @@ A margem não imprimível está fixa em 4,23 mm (valor da Lexmark X864de). Digit
 
 ## Licença
 MIT.
+
+## Licença
+
+Conteúdo original sob **CC BY‑NC 4.0**: uso livre, inclusive em outros projetos, **desde que citada a origem (Tabajara Labs)** e **sem fins comerciais**. Detalhes em [`LICENCA.md`](LICENCA.md); texto legal em `LICENSE`. Material de terceiros mantém as licenças originais.
